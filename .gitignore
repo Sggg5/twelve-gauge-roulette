@@ -45,3 +45,4 @@ searched-images/
 
 # VibeLab local publishing workspace (keep out of Git index; app build inputs under app/src/main/assets/ are unaffected)
 /assets/
+.vibelab/
