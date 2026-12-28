@@ -43,7 +43,7 @@
 
 模板默认图标不可用于发布，本项目已生成专属《十二号轮盘》图标：
 
-- **设计**：深红黑地下俱乐部底色 + 12 发实弹/空包弹围成轮盘 + 中央「12 / GAUGE」徽章。
+- **设计**：暗黑手绘恐怖插画风（对标《恶魔轮盘》气质）——高礼帽恶魔庄家面具、巨大黑洞眼窝、咧到耳根的锯齿尖牙与血泪、叼着的香烟、横置泵动霰弹枪与苍白双手、血污脏黄牌桌，右上角血印「12」；粗墨线、排线、划痕与胶片颗粒质感。背景层为破败俱乐部与牌桌，前景层为恶魔与枪械主体，3D 分层时产生景深视差。
 - **应用内资源**（已提交到仓库）：
   - `app/src/main/res/mipmap-xxxhdpi/ic_spatial_launcher.png`（1024×1024 圆形回退图标）
   - `app/src/main/res/drawable/icon_3d_layer_0.png`、`icon_3d_layer_1.png`（两层 3D 分层图）
@@ -51,7 +51,7 @@
   - `app/src/main/res/values/drawables_3d.xml`（`icon_3d_list` / `icon_sdf_list`）
   - `app/src/main/res/drawable/ic_launcher_foreground.png`（Android 自适应图标前景）
   - `app/src/main/AndroidManifest.xml` 引用 `android:icon`、`android:roundIcon`、`icon.3d.list`、`icon.sdf.list`
-- **VibeLab 发布图标**：`assets/icon.png`（1024×1024 PNG，约 370 KB，≤4 MB），属于本地发布工作区，按 VibeLab CLI 规范在 `.gitignore` 中排除，不进入 Git 索引。
+- **VibeLab 发布图标**：`assets/icon.png`（1024×1024 PNG，约 1.6 MB，≤4 MB），属于本地发布工作区，按 VibeLab CLI 规范在 `.gitignore` 中排除，不进入 Git 索引。
 
 ## 本地复验命令
 
