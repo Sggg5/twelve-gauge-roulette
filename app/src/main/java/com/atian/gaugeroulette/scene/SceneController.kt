@@ -521,8 +521,9 @@ class SceneController(
             dealer.eyeMat.setBaseColor(rgb(0xFF2222))
             dealer.eyeMat.setEmissiveColor(rgb(0xFF0000))
         } else {
-            dealer.eyeMat.setBaseColor(rgb(0xFFB000))
-            dealer.eyeMat.setEmissiveColor(rgb(0xFF8C00))
+            // 平时眼窝只留一点暗红血丝，保持图标里的纯黑洞观感
+            dealer.eyeMat.setBaseColor(rgb(0x5A140E))
+            dealer.eyeMat.setEmissiveColor(rgb(0x3A0806))
         }
     }
 

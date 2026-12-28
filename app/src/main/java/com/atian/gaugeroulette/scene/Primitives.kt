@@ -68,24 +68,31 @@ object MatCache {
         }
 }
 
-// 常用材质预设
+// 常用材质预设（暗黑手绘地下俱乐部色板：脏黄 / 干血红 / 旧骨白 / 墨黑）
 object Palette {
-    val woodDark by lazy { MatCache.pbr(0x3B2416, metallic = 0f, roughness = 0.58f) }
-    val woodMid by lazy { MatCache.pbr(0x5A3620, metallic = 0f, roughness = 0.62f) }
+    val woodDark by lazy { MatCache.pbr(0x321B10, metallic = 0f, roughness = 0.62f) }
+    val woodMid by lazy { MatCache.pbr(0x62321B, metallic = 0f, roughness = 0.64f) }
     val feltGreen by lazy { MatCache.pbr(0x1E523B, metallic = 0f, roughness = 0.95f) }
-    val steelDark by lazy { MatCache.pbr(0x30353D, metallic = 0.82f, roughness = 0.35f) }
-    val steelBright by lazy { MatCache.pbr(0xC4CCD6, metallic = 0.88f, roughness = 0.22f) }
-    val gunmetal by lazy { MatCache.pbr(0x262B33, metallic = 0.75f, roughness = 0.40f) }
-    val brass by lazy { MatCache.pbr(0xD4B056, metallic = 0.85f, roughness = 0.28f) }
-    val redPlastic by lazy { MatCache.pbr(0xD42B2B, metallic = 0.05f, roughness = 0.38f) }
+    /** 脏黄赌桌布面（对应图标里的污黄牌桌） */
+    val tableOchre by lazy { MatCache.pbr(0xA6803E, metallic = 0f, roughness = 0.96f) }
+    val tableStain by lazy { MatCache.pbr(0x523718, metallic = 0f, roughness = 0.98f) }
+    val blood by lazy { MatCache.pbr(0x961A14, metallic = 0f, roughness = 0.72f) }
+    val bloodDark by lazy { MatCache.pbr(0x5E0D0A, metallic = 0f, roughness = 0.82f) }
+    val maskCrack by lazy { MatCache.pbr(0x3A2618, metallic = 0f, roughness = 0.95f) }
+    val steelDark by lazy { MatCache.pbr(0x2C2A27, metallic = 0.82f, roughness = 0.42f) }
+    val steelBright by lazy { MatCache.pbr(0xB8B1A2, metallic = 0.85f, roughness = 0.30f) }
+    val gunmetal by lazy { MatCache.pbr(0x24221F, metallic = 0.75f, roughness = 0.45f) }
+    val brass by lazy { MatCache.pbr(0xB89044, metallic = 0.85f, roughness = 0.34f) }
+    val redPlastic by lazy { MatCache.pbr(0xB8231B, metallic = 0.05f, roughness = 0.44f) }
     val bluePlastic by lazy { MatCache.pbr(0x3B8FD9, metallic = 0.05f, roughness = 0.38f) }
-    val bone by lazy { MatCache.pbr(0xDDD5C3, metallic = 0.0f, roughness = 0.68f) }
-    val suit by lazy { MatCache.pbr(0x262932, metallic = 0.05f, roughness = 0.80f) }
-    val suitLapel by lazy { MatCache.pbr(0x383C48, metallic = 0.05f, roughness = 0.75f) }
-    val concrete by lazy { MatCache.pbr(0x3B3844, metallic = 0.0f, roughness = 0.9f) }
-    val concreteDark by lazy { MatCache.pbr(0x17171B, metallic = 0.0f, roughness = 0.96f) }
-    val blackLeather by lazy { MatCache.pbr(0x101014, metallic = 0.1f, roughness = 0.55f) }
-    val tieRed by lazy { MatCache.pbr(0x7E1418, metallic = 0.0f, roughness = 0.6f) }
+    val bone by lazy { MatCache.pbr(0xCDBA94, metallic = 0.0f, roughness = 0.78f) }
+    val boneDirty by lazy { MatCache.pbr(0x9C8664, metallic = 0.0f, roughness = 0.88f) }
+    val suit by lazy { MatCache.pbr(0x100D0C, metallic = 0.05f, roughness = 0.86f) }
+    val suitLapel by lazy { MatCache.pbr(0x2A1712, metallic = 0.05f, roughness = 0.80f) }
+    val concrete by lazy { MatCache.pbr(0x27201B, metallic = 0.0f, roughness = 0.94f) }
+    val concreteDark by lazy { MatCache.pbr(0x100C0A, metallic = 0.0f, roughness = 0.97f) }
+    val blackLeather by lazy { MatCache.pbr(0x0B0908, metallic = 0.1f, roughness = 0.60f) }
+    val tieRed by lazy { MatCache.pbr(0x8A1812, metallic = 0.0f, roughness = 0.68f) }
 }
 
 fun Entity.tc(): TransformComponent =
