@@ -7,6 +7,7 @@
 - **包名**：`com.atian.gaugeroulette`
 - **渲染模式**：PICO Spatial **Full Stage（Full Space 大空间）**，`stage.style = "3"`，`stage.id = "GaugeRouletteStage"`
 - **技术栈**：Kotlin 2.1.20、AGP 8.13.2、Spatial BOM `6.3.4`（Compose Spatial UI `SpatialView` + `AttachmentPanelComponent` + ECS 3D 实体）、`minSdk/targetSdk/compileSdk = 35`、`arm64-v8a`
+- **VibeLab 提交自检**：见 [`docs/VIBELAB_SUBMISSION.md`](docs/VIBELAB_SUBMISSION.md)（对齐 [PICO VibeLab Android Spatial 提交要求](https://developer-cn.picoxr.com/document/distribute/pico-vibelab-requirements/)，含专属 3D 分层应用图标说明）
 
 ---
 
