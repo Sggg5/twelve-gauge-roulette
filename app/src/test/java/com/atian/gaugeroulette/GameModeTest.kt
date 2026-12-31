@@ -26,6 +26,59 @@ class GameModeTest {
         assertEquals(3, Rules.configFor(GameMode.VERSUS, 0).maxHp)
         assertEquals(4, Rules.configFor(GameMode.CHAOS, 0).itemsPerSide)
         assertEquals(2, Rules.configFor(GameMode.ENDLESS, 9).maxHp)
+        assertEquals(1, Rules.configFor(GameMode.SUDDEN, 0).live)
+        assertEquals(3, Rules.configFor(GameMode.SUDDEN, 0).blank)
+        assertEquals(3, Rules.configFor(GameMode.SUDDEN, 0).maxHp)
+        assertEquals(5, GameMode.entries.size)
+        assertTrue(GameMode.SUDDEN.forcesTurnSwap)
+        assertTrue(GameMode.entries.filter { it != GameMode.SUDDEN }.none { it.forcesTurnSwap })
+    }
+
+    @Test
+    fun `sudden mode swaps turn even after a blank shot at self`() {
+        var checked = 0
+        repeat(40) { seed ->
+            val e = engine(GameMode.SUDDEN, seed.toLong() + 700L)
+            e.startMatch()
+            if (e.snapshot().chamber.first() != ShellType.BLANK) return@repeat
+            checked++
+            val before = e.snapshot()
+            assertEquals(Phase.PLAYER_TURN, before.phase)
+            val logs = e.shoot(Turn.PLAYER, atSelf = true)
+            val after = e.snapshot()
+            assertTrue(logs.any { it.text.contains("空包弹") })
+            assertEquals("空包打自己后也必须换手", Phase.DEALER_TURN, after.phase)
+            assertEquals(Turn.DEALER, after.turn)
+        }
+        assertTrue("应至少覆盖一局空包开枪", checked > 0)
+    }
+
+    @Test
+    fun `sudden mode adds one more live shell on every reload`() {
+        var escalated = false
+        for (seed in 0 until 30) {
+            val e = engine(GameMode.SUDDEN, seed.toLong() + 900L)
+            e.startMatch()
+            var guard = 0
+            while (e.snapshot().phase != Phase.MATCH_OVER && guard++ < 200) {
+                val s = e.snapshot()
+                when (s.phase) {
+                    Phase.PLAYER_TURN -> e.shoot(Turn.PLAYER, atSelf = false)
+                    Phase.DEALER_TURN -> e.dealerStep()
+                    Phase.ROUND_OVER -> e.nextRound()
+                    else -> break
+                }
+                val cur = e.snapshot()
+                val cfg = Rules.configFor(GameMode.SUDDEN, cur.roundIndex)
+                if (cur.totalLive > cfg.live) {
+                    escalated = true
+                    assertTrue(cur.log.any { it.text.contains("多压进") })
+                    break
+                }
+            }
+            if (escalated) break
+        }
+        assertTrue("弹仓打空后实弹应递增", escalated)
     }
 
     @Test

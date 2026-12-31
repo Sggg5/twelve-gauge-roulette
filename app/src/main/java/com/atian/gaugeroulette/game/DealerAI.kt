@@ -25,6 +25,8 @@ object DealerAI {
         val opp = state.player
         val items = me.items.filter { it !in usedThisTurn }.toMutableList()
         fun has(item: ItemType) = items.contains(item)
+        // 绝命一发：打自己没有任何收益（空包照样换手，实弹还会自伤），因此永远不对自己开枪
+        val forcedSwap = state.mode.forcesTurnSwap
 
         val knownTop = state.dealerKnown.top
         val liveCount = state.remainingLive
@@ -58,8 +60,7 @@ object DealerAI {
             }
         }
 
-        // 4. 已知第 2 发的情况：若当前是空包弹但第 2 发是实弹，且玩家手铐状态允许，可直接打自己保留回合再赌下一发
-        //    若已知当前是实弹，先锯枪管
+        // 4. 已知当前弹种：实弹先锯枪管再打玩家；空包优先用道具化解
         val effectiveKnown = state.dealerKnown.top
         if (effectiveKnown == ShellType.LIVE) {
             if (has(ItemType.HANDSAW) && state.sawedFor != Turn.DEALER) {
@@ -79,8 +80,12 @@ object DealerAI {
                 val nextLooksGood = secondKnown == ShellType.LIVE || (secondKnown == null && liveCount >= blankCount)
                 if (nextLooksGood) return DealerAction.UseItem(ItemType.BEER)
             }
-            // 直接对自己开枪，空包弹不会换手！
-            return DealerAction.Shoot(atSelf = true)
+            // 遥控器：强制换手模式下，先按下遥控器再打空包，行动权会回到自己手里
+            if (forcedSwap && has(ItemType.REMOTE)) {
+                return DealerAction.UseItem(ItemType.REMOTE)
+            }
+            // 经典规则下直接对自己开枪，空包弹不会换手；绝命一发不允许打自己
+            return DealerAction.Shoot(atSelf = !forcedSwap)
         }
 
         // 5. 未知当前弹：肾上腺素偷对方道具制造优势
@@ -111,12 +116,12 @@ object DealerAI {
         // 6. 概率决策开枪
         return when {
             liveProb >= 0.52f -> DealerAction.Shoot(atSelf = false)
-            liveProb <= 0.36f -> DealerAction.Shoot(atSelf = true)
+            liveProb <= 0.36f -> DealerAction.Shoot(atSelf = !forcedSwap)
             else -> {
                 // 中间概率结合局势：血量领先倾向打对方，落后则保守打自己
                 val cautious = me.hp < opp.hp
                 val atSelf = if (cautious) rng.nextFloat() < 0.7f else rng.nextFloat() < 0.35f
-                DealerAction.Shoot(atSelf = atSelf)
+                DealerAction.Shoot(atSelf = !forcedSwap && atSelf)
             }
         }
     }

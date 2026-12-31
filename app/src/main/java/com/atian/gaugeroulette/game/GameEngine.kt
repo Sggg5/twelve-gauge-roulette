@@ -35,6 +35,9 @@ class GameEngine(private val rng: Random = Random.Default) {
     /** 无尽生存：已熬过的补货轮数 */
     private var wavesSurvived = 0
 
+    /** 绝命一发：每重新装填一次追加的实弹数（每局重置） */
+    private var suddenExtraLive = 0
+
     /** 最近一局/整场的胜者（无尽生存没有比分，UI 靠它判断生存成功或失败） */
     private var lastWinner: Turn? = null
 
@@ -77,6 +80,7 @@ class GameEngine(private val rng: Random = Random.Default) {
         winsDealer = 0
         roundIndex = 0
         wavesSurvived = 0
+        suddenExtraLive = 0
         lastWinner = null
         orderFlipped = false
         dealerUsedThisTurn.clear()
@@ -90,6 +94,8 @@ class GameEngine(private val rng: Random = Random.Default) {
                 addLog("弹仓没有尽头 —— 打空了就补货，补货时老板总会塞给你一点「小礼物」。活下来才算赢。", LogKind.DEALER_TALK)
             GameMode.CHAOS ->
                 addLog("庄家把四件道具哗啦倒在桌上：「今天不讲规矩了 —— 谁先倒下谁请客。」", LogKind.DEALER_TALK)
+            GameMode.SUDDEN ->
+                addLog("庄家只压进一发实弹，把枪推过桌面：「听好 —— 打完这一枪，枪就归对方。空包也一样。」", LogKind.DEALER_TALK)
         }
         startRound()
     }
@@ -181,6 +187,7 @@ class GameEngine(private val rng: Random = Random.Default) {
         dealer = Side(hp = cfg.maxHp, maxHp = cfg.maxHp)
         sawedFor = null
         orderFlipped = false
+        suddenExtraLive = 0
         dealerUsedThisTurn.clear()
         addLog(
             when (mode) {
@@ -188,6 +195,7 @@ class GameEngine(private val rng: Random = Random.Default) {
                 GameMode.VERSUS -> "—— 第 ${roundIndex + 1} 局 · 双方 ${cfg.maxHp} 点生命 · 双人对局 ——"
                 GameMode.ENDLESS -> "—— 生存开始 · ${cfg.maxHp} 点生命 · 弹仓无限 ——"
                 GameMode.CHAOS -> "—— 第 ${roundIndex + 1} 局 · 双方 ${cfg.maxHp} 点生命 · 满道具开局 ——"
+                GameMode.SUDDEN -> "—— 第 ${roundIndex + 1} 局 · 双方 ${cfg.maxHp} 点生命 · 每枪必换手 ——"
             },
             LogKind.RESULT,
         )
@@ -222,28 +230,34 @@ class GameEngine(private val rng: Random = Random.Default) {
 
     private fun loadChamber() {
         val cfg = Rules.configFor(mode, roundIndex)
-        val shells = (MutableList(cfg.live) { ShellType.LIVE } + MutableList(cfg.blank) { ShellType.BLANK }).toMutableList()
+        val liveCount = cfg.live + if (mode == GameMode.SUDDEN) suddenExtraLive else 0
+        val shells = (MutableList(liveCount) { ShellType.LIVE } + MutableList(cfg.blank) { ShellType.BLANK }).toMutableList()
         shells.shuffle(rng)
         chamber.clear()
         chamber.addAll(shells)
-        totalLive = cfg.live
+        totalLive = liveCount
         totalBlank = cfg.blank
         playerKnown = Knowledge()
         dealerKnown = Knowledge()
         sawedFor = null
-        addLog("${nameOf(Turn.DEALER)}装填了 ${cfg.live} 发实弹、${cfg.blank} 发空包弹 —— 顺序只有装填者知道。", LogKind.SYSTEM)
+        addLog("${nameOf(Turn.DEALER)}装填了 $liveCount 发实弹、${cfg.blank} 发空包弹 —— 顺序只有装填者知道。", LogKind.SYSTEM)
     }
 
     private fun reloadIfEmpty() {
         if (chamber.isEmpty() && (phase == Phase.PLAYER_TURN || phase == Phase.DEALER_TURN)) {
-            if (mode.isEndless) {
-                wavesSurvived += 1
-                val bonus = Rules.configFor(mode, 0).itemsPerSide
-                addLog("弹仓见底 —— 第 $wavesSurvived 次补货，老板又塞给你们一人 $bonus 件「小礼物」。", LogKind.SYSTEM)
-                dealItems(Turn.PLAYER, bonus)
-                dealItems(Turn.DEALER, bonus)
-            } else {
-                addLog("弹仓空了，${nameOf(Turn.DEALER)}重新装填。", LogKind.SYSTEM)
+            when {
+                mode.isEndless -> {
+                    wavesSurvived += 1
+                    val bonus = Rules.configFor(mode, 0).itemsPerSide
+                    addLog("弹仓见底 —— 第 $wavesSurvived 次补货，老板又塞给你们一人 $bonus 件「小礼物」。", LogKind.SYSTEM)
+                    dealItems(Turn.PLAYER, bonus)
+                    dealItems(Turn.DEALER, bonus)
+                }
+                mode == GameMode.SUDDEN -> {
+                    suddenExtraLive = (suddenExtraLive + 1).coerceAtMost(Rules.SUDDEN_MAX_EXTRA_LIVE)
+                    addLog("弹仓空了，庄家重新装填 —— 这一批多压进了 $suddenExtraLive 发实弹。", LogKind.SYSTEM)
+                }
+                else -> addLog("弹仓空了，${nameOf(Turn.DEALER)}重新装填。", LogKind.SYSTEM)
             }
             loadChamber()
         }
@@ -364,7 +378,7 @@ class GameEngine(private val rng: Random = Random.Default) {
                 shot = ShotInfo(byPlayer = byPlayer, atSelf = atSelf, live = false, damage = 0),
                 byPlayer = byPlayer,
             )
-            if (!atSelf) passTurn()
+            if (mode.forcesTurnSwap || !atSelf) passTurn()
         }
         reloadIfEmpty()
     }

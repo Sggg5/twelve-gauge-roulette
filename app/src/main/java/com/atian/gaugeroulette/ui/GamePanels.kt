@@ -310,6 +310,8 @@ fun DealerPanelContent(
     opponentName: String = "庄家",
     shootOpponentLabel: String = "轰向庄家",
     shootSelfLabel: String = "对准自己",
+    shootOpponentSub: String = "实弹换手",
+    shootSelfSub: String = "空包保回合",
     waitingPartner: Boolean = false,
     onShootOpponent: () -> Unit,
     onShootSelf: () -> Unit,
@@ -380,11 +382,10 @@ fun DealerPanelContent(
                     )
                 }
                 Spacer(Modifier.height(8.dp))
-                val cfg = Rules.configFor(state.mode, state.roundIndex)
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text("本批装填", color = TextTertiary, fontSize = TBodySmall, maxLines = 1)
                     Text(
-                        "${cfg.live} 实弹 · ${cfg.blank} 空包",
+                        "${state.totalLive} 实弹 · ${state.totalBlank} 空包",
                         color = TextSecondary,
                         fontSize = TBodySmall,
                         fontWeight = FontWeight.Medium,
@@ -437,7 +438,7 @@ fun DealerPanelContent(
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     ActionButton(
                         label = shootOpponentLabel,
-                        sub = "实弹换手",
+                        sub = shootOpponentSub,
                         container = PicoError,
                         enabled = !busy,
                         modifier = Modifier.weight(1f),
@@ -445,7 +446,7 @@ fun DealerPanelContent(
                     )
                     ActionButton(
                         label = shootSelfLabel,
-                        sub = "空包保回合",
+                        sub = shootSelfSub,
                         container = SurfaceCardHi,
                         content = TextPrimary,
                         enabled = !busy,
@@ -722,7 +723,7 @@ fun CenterModalContent(
     onNextRound: () -> Unit,
 ) {
     PanelSurface(radiusDp = 26) {
-        Column(modifier = Modifier.fillMaxSize().padding(20.dp)) {
+        Column(modifier = Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 14.dp)) {
             when (state.phase) {
                 Phase.TITLE -> {
                     Text(
@@ -743,27 +744,26 @@ fun CenterModalContent(
                         textAlign = TextAlign.Center,
                         maxLines = 1,
                     )
-                    Spacer(Modifier.height(12.dp))
-                    HairDivider()
-                    Spacer(Modifier.height(12.dp))
-                    Text("选择玩法", color = TextSecondary, fontSize = TBody, fontWeight = FontWeight.Medium, maxLines = 1)
                     Spacer(Modifier.height(8.dp))
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    HairDivider()
+                    Spacer(Modifier.height(8.dp))
+                    Text("选择玩法", color = TextSecondary, fontSize = TBody, fontWeight = FontWeight.Medium, maxLines = 1)
+                    Spacer(Modifier.height(6.dp))
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         GameMode.entries.chunked(2).forEach { pair ->
                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 pair.forEach { mode ->
                                     ModeCard(
                                         mode = mode,
                                         selected = mode == selectedMode,
-                                        modifier = Modifier.weight(1f),
+                                        modifier = if (pair.size == 1) Modifier.fillMaxWidth() else Modifier.weight(1f),
                                         onClick = { onSelectMode(mode) },
                                     )
                                 }
-                                if (pair.size == 1) Spacer(modifier = Modifier.weight(1f))
                             }
                         }
                     }
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(Modifier.height(6.dp))
                     Text(
                         selectedMode.desc,
                         color = TextSecondary,
@@ -902,7 +902,7 @@ private fun ModeCard(
                 indication = com.pico.spatial.ui.design.PicoIndication { PicoBrand.copy(alpha = 0.45f) },
                 onClick = onClick,
             )
-            .padding(horizontal = 12.dp, vertical = 9.dp),
+            .padding(horizontal = 12.dp, vertical = 7.dp),
     ) {
         Column {
             Text(

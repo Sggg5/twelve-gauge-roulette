@@ -283,6 +283,8 @@ fun HomeStage() {
             swap = p2Acting,
             opponentName = if (versus) (if (p2Acting) "玩家 1" else "玩家 2") else "庄家",
             shootOpponentLabel = if (p2Acting) "轰向玩家 1" else if (versus) "轰向玩家 2" else "轰向庄家",
+            shootOpponentSub = if (s.mode.forcesTurnSwap) "打完必换手" else "实弹换手",
+            shootSelfSub = if (s.mode.forcesTurnSwap) "每枪必换手" else "空包保回合",
             waitingPartner = versus && !p2Acting && s.phase == Phase.DEALER_TURN,
             onShootOpponent = { playerShoot(false) },
             onShootSelf = { playerShoot(true) },

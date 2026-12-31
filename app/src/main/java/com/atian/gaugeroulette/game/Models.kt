@@ -25,19 +25,23 @@ enum class ItemType(val cn: String, val desc: String) {
 /**
  * 玩法模式。
  * 原版《Buckshot Roulette》除单人对庄家外还有联机对战（最多 4 人、专属道具「干扰器 / 遥控器」），
- * 这里在 PICO 上做成四种可切换的本地玩法。
+ * 这里在 PICO 上做成五种可切换的本地玩法。
  */
 enum class GameMode(val cn: String, val tagline: String, val desc: String) {
     DUEL("对决", "经典 · 单人对庄家", "三局两胜，先赢两局获胜。血量与弹仓逐局递增。"),
     VERSUS("双人同机", "本地 · 两人共用头显", "两位玩家轮流扣扳机，各自有生命与道具，三局两胜。"),
     ENDLESS("无尽生存", "生存 · 弹仓无限", "血量锁死不回补，弹仓打空就补货并补给道具，谁先倒下谁输。"),
-    CHAOS("道具乱斗", "混乱 · 开局满道具", "双方开局各拿 4 件随机道具（含遥控器），弹仓更凶，三局两胜。");
+    CHAOS("道具乱斗", "混乱 · 开局满道具", "双方开局各拿 4 件随机道具（含遥控器），弹仓更凶，三局两胜。"),
+    SUDDEN("绝命一发", "压迫 · 每枪必换手", "空包弹也不再保留回合，每开一枪强制换手；弹仓打空后实弹逐次递增，三局两胜。");
 
     /** 该玩法是否由真人操作第二位玩家（双人同机） */
     val secondPlayerIsHuman: Boolean get() = this == VERSUS
 
     /** 该玩法是否为无限生存（没有单局结算） */
     val isEndless: Boolean get() = this == ENDLESS
+
+    /** 该玩法是否每一枪都强制换手（空包弹也不保留回合） */
+    val forcesTurnSwap: Boolean get() = this == SUDDEN
 }
 
 /** 对局双方 */
@@ -136,6 +140,16 @@ object Rules {
         RoundConfig(maxHp = 5, live = 3, blank = 3, itemsPerSide = 4),
     )
 
+    /** 绝命一发：开局实弹极少，血量中等，每次重新装填都会再加一发实弹 */
+    val suddenConfigs = listOf(
+        RoundConfig(maxHp = 3, live = 1, blank = 3, itemsPerSide = 2),
+        RoundConfig(maxHp = 3, live = 1, blank = 2, itemsPerSide = 2),
+        RoundConfig(maxHp = 4, live = 2, blank = 3, itemsPerSide = 3),
+    )
+
+    /** 绝命一发：重新装填时实弹增量上限 */
+    const val SUDDEN_MAX_EXTRA_LIVE = 3
+
     const val ROUNDS_TO_WIN = 2
     const val MAX_ITEMS = 8
     const val TOTAL_ROUNDS = 3
@@ -143,12 +157,13 @@ object Rules {
     fun config(roundIndex: Int): RoundConfig =
         configs[roundIndex.coerceIn(0, configs.lastIndex)]
 
-    /** 该玩法是否由真人操作第二位玩家（双人同机） */
+    /** 按玩法与局数取规则配置 */
     fun configFor(mode: GameMode, roundIndex: Int): RoundConfig = when (mode) {
         GameMode.DUEL -> config(roundIndex)
         GameMode.VERSUS -> versusConfigs[roundIndex.coerceIn(0, versusConfigs.lastIndex)]
         GameMode.ENDLESS -> endlessConfig
         GameMode.CHAOS -> chaosConfigs[roundIndex.coerceIn(0, chaosConfigs.lastIndex)]
+        GameMode.SUDDEN -> suddenConfigs[roundIndex.coerceIn(0, suddenConfigs.lastIndex)]
     }
 }
 
